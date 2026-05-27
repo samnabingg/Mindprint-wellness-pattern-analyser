@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mindprint — Wellness Pattern Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #FAF7F2;
+    --cream-dark: #F3EDE3;
+    --sage: #8BA888;
+    --sage-light: #C7D9C5;
+    --sage-dark: #4E6B4C;
+    --warm-brown: #A0795A;
+    --warm-brown-light: #E8D5C4;
+    --text-main: #2D2926;
+    --text-secondary: #6B5F56;
+    --text-muted: #9E8E83;
+    --border: #DDD4C8;
+    --white: #FFFFFF;
+    --signal-anxiety: #C9864E;
+    --signal-depression: #7A85B8;
+    --signal-stress: #B87A7A;
+    --signal-normal: #6FAB88;
+    --signal-burnout: #9A7CB0;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Top nav ── */
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-mark {
+    width: 30px; height: 30px;
+    background: var(--sage-dark);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark span { color: var(--white); font-family: 'Lora', serif; font-size: 15px; font-style: italic; }
+  .logo-text { font-family: 'Lora', serif; font-size: 17px; font-weight: 500; color: var(--text-main); }
+  .logo-text em { color: var(--sage-dark); font-style: normal; }
+  .nav-badge {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--cream-dark);
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── Layout ── */
+  .shell {
+    display: flex;
+    flex: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+    gap: 0;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    padding: 2rem 1.25rem;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .sidebar-section h3 {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+  .mode-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .mode-btn:hover { background: var(--cream-dark); color: var(--text-main); }
+  .mode-btn.active {
+    background: var(--sage-light);
+    color: var(--sage-dark);
+    border-color: var(--sage);
+    font-weight: 500;
+  }
+  .mode-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    background: var(--cream-dark);
+    flex-shrink: 0;
+  }
+  .mode-btn.active .mode-icon { background: var(--sage-dark); }
+
+  .signal-legend { display: flex; flex-direction: column; gap: 8px; }
+  .signal-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-secondary);
+  }
+  .signal-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  .disclaimer-box {
+    background: var(--warm-brown-light);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-size: 12px;
+    color: var(--warm-brown);
+    line-height: 1.6;
+  }
+
+  /* ── Main content ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  /* Hero intro */
+  .hero {
+    text-align: center;
+    padding: 2.5rem 1rem 1.5rem;
+  }
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text-main);
+    line-height: 1.3;
+    margin-bottom: 0.6rem;
+  }
+  .hero h1 em { color: var(--sage-dark); font-style: italic; }
+  .hero p {
+    font-size: 15px;
+    color: var(--text-secondary);
+    max-width: 420px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ── Tab switcher ── */
+  .tabs {
+    display: flex;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    gap: 2px;
+  }
+  .tab {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    background: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab.active {
+    background: var(--sage-dark);
+    color: var(--white);
+    font-weight: 500;
+  }
+  .tab:hover:not(.active) { background: var(--cream-dark); color: var(--text-main); }
+
+  /* ── Panel ── */
+  .panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: none;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .panel.active { display: flex; }
+
+  .panel-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text-main);
+    background: var(--cream);
+    outline: none;
+    resize: vertical;
+    line-height: 1.6;
+    transition: border-color 0.15s;
+  }
+  textarea:focus, input[type="text"]:focus { border-color: var(--sage); background: var(--white); }
+  textarea { min-height: 120px; }
+
+  .char-count { font-size: 12px; color: var(--text-muted); text-align: right; margin-top: -8px; }
+
+  .submit-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--sage-dark);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    align-self: flex-end;
+  }
+  .submit-btn:hover { background: #3d5a3b; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { background: var(--sage-light); color: var(--sage-dark); cursor: not-allowed; }
+
+  .quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quick-chip {
+    background: var(--cream-dark);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quick-chip:hover { background: var(--sage-light); border-color: var(--sage); color: var(--sage-dark); }
+
+  /* ── Result cards ── */
+  .result-area { display: flex; flex-direction: column; gap: 1rem; }
+
+  .result-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-header {
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .label-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+  .label-badge.Normal    { background: #E6F4EB; color: #2E6B42; }
+  .label-badge.Anxiety   { background: #FEF0E6; color: #8A4A10; }
+  .label-badge.Depression{ background: #EEF0FA; color: #3A4284; }
+  .label-badge.Stress    { background: #FAEAEA; color: #7A2828; }
+  .label-badge.Burnout   { background: #F3EEF9; color: #5A3878; }
+  .label-badge.Mixed     { background: var(--cream-dark); color: var(--text-secondary); }
+
+  .wellness-bar-wrap { flex: 1; }
+  .wellness-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .wellness-track {
+    height: 6px;
+    background: var(--cream-dark);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .wellness-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--sage);
+    transition: width 0.8s ease;
+  }
+  .wellness-fill.low  { background: #D46B5A; }
+  .wellness-fill.mid  { background: #D4A645; }
+  .wellness-fill.high { background: var(--sage); }
+
+  .confidence-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--cream-dark);
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .result-body { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+
+  .signals-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .signal-chip {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--cream-dark);
+    color: var(--text-secondary);
+  }
+  .signal-chip.active { background: var(--warm-brown-light); color: var(--warm-brown); }
+  .signal-chip .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  .explanation-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    border-left: 2px solid var(--sage-light);
+    padding-left: 12px;
+  }
+
+  .similar-posts { display: flex; flex-direction: column; gap: 8px; }
+  .similar-post-item {
+    background: var(--cream);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    border: 1px solid var(--cream-dark);
+  }
+  .similar-post-item .meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    display: flex; gap: 8px;
+  }
+  .meta-tag {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+  }
+
+  /* ── Query result ── */
+  .query-result {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    animation: slideUp 0.3s ease;
+  }
+  .query-result h4 {
+    font-family: 'Lora', serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-main);
+    margin-bottom: 1rem;
+  }
+  .query-result p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.75;
+    margin-bottom: 0.75rem;
+  }
+  .retrieved-posts { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+  .retrieved-posts h5 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  /* ── Loading state ── */
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 2rem;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 2px solid var(--border);
+    border-top-color: var(--sage-dark);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+  }
+  .empty-illustration {
+    width: 64px; height: 64px;
+    margin: 0 auto 1rem;
+    background: var(--sage-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+  .empty-state p { font-size: 14px; line-height: 1.6; max-width: 280px; margin: 0 auto; }
+
+  /* ── Error ── */
+  .error-box {
+    background: #FFF5F5;
+    border: 1px solid #F5C6C6;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #8B2020;
+  }
+
+  /* ── History sidebar section ── */
+  .history-list { display: flex; flex-direction: column; gap: 6px; }
+  .history-item {
+    background: none;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    transition: background 0.1s;
+  }
+  .history-item:hover { background: var(--cream-dark); }
+  .history-item .h-label {
+    font-size: 10px;
+    font-weight: 500;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .history-item .h-label.Normal     { color: #2E6B42; }
+  .history-item .h-label.Anxiety    { color: #8A4A10; }
+  .history-item .h-label.Depression { color: #3A4284; }
+  .history-item .h-label.Stress     { color: #7A2828; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  /* ── Responsive ── */
+  @media (max-width: 720px) {
+    .sidebar { display: none; }
+    .main { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo-mark"><span>m</span></div>
+  <span class="logo-text">mind<em>print</em></span>
+  <span class="nav-badge">Pattern Analysis Tool</span>
+</nav>
+
+<div class="shell">
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <h3>Mode</h3>
+      <button class="mode-btn active" onclick="switchMode('classify')" id="btn-classify">
+        <div class="mode-icon" style="background: var(--sage-light);">🔍</div>
+        Analyze a post
+      </button>
+      <button class="mode-btn" onclick="switchMode('query')" id="btn-query">
+        <div class="mode-icon">📊</div>
+        Explore patterns
+      </button>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Signal guide</h3>
+      <div class="signal-legend">
+        <div class="signal-item"><div class="signal-dot" style="background: var(--signal-normal)"></div> Normal — healthy language</div>
+        <div class="signal-item"><div class="signal-dot" style="background: var(--signal-anxiety)"></div> Anxiety — worry, restlessness</div>
+        <div class="signal-item"><div class="signal-dot" style="background: var(--signal-depression)"></div> Depression — emptiness, withdrawal</div>
+        <div class="signal-item"><div class="signal-dot" style="background: var(--signal-stress)"></div> Stress — overwhelm, frustration</div>
+        <div class="signal-item"><div class="signal-dot" style="background: var(--signal-burnout)"></div> Burnout — exhaustion, detachment</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section" id="history-section" style="display:none">
+      <h3>Recent</h3>
+      <div class="history-list" id="history-list"></div>
+    </div>
+
+    <div class="sidebar-section" style="margin-top: auto;">
+      <div class="disclaimer-box">
+        ⚠️ Linguistic pattern analysis only — not a medical assessment. Not a substitute for professional support.
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <div class="hero" id="hero">
+      <h1>Understand what a post is <em>really saying</em></h1>
+      <p>Paste any text to detect emotional signals, wellness patterns, and similar historical posts — powered by thousands of real social media examples.</p>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="tabs">
+      <button class="tab active" id="tab-classify" onclick="switchMode('classify')">
+        🔍 Analyze a post
+      </button>
+      <button class="tab" id="tab-query" onclick="switchMode('query')">
+        📊 Explore patterns
+      </button>
+    </div>
+
+    <!-- ── Classify panel ── -->
+    <div class="panel active" id="panel-classify">
+      <div>
+        <div class="panel-label">Post text</div>
+        <textarea id="post-input" placeholder="Paste or type a social media post here… e.g. "I haven't been able to sleep for days, everything feels pointless."" oninput="updateChar()"></textarea>
+        <div class="char-count"><span id="char-count">0</span> characters</div>
+      </div>
+
+      <div>
+        <div class="panel-label" style="margin-bottom: 8px;">Try an example</div>
+        <div class="quick-prompts">
+         <button class="quick-chip" onclick="fillExample('I can\'t sleep and feel completely disconnected from everyone. Nothing matters anymore.')">😔 Can't sleep, disconnected</button>
+         <button class="quick-chip" onclick="fillExample('My heart is racing and I keep thinking about everything that could go wrong tomorrow.')">😰 Anxious about tomorrow</button>
+         <button class="quick-chip" onclick="fillExample('I\'m so burnt out. I just stare at my screen and can\'t make myself do anything.')">🥱 Burnt out, can't focus</button>
+         <button class="quick-chip" onclick="fillExample('Today was actually a good day. I went outside and felt genuinely happy for the first time in weeks.')">🌿 Good day</button>
+      </div>
+
+      <button class="submit-btn" id="classify-btn" onclick="runClassify()">
+        Analyze this post →
+      </button>
+    </div>
+
+    <!-- ── Query panel ── -->
+    <div class="panel" id="panel-query">
+      <div>
+        <div class="panel-label">Your question</div>
+        <input type="text" id="query-input" placeholder="e.g. What patterns appear in posts about anxiety at night?" />
+      </div>
+
+      <div>
+        <div class="panel-label" style="margin-bottom: 8px;">Common questions</div>
+        <div class="quick-prompts">
+          <button class="quick-chip" onclick="fillQuery('What patterns appear in posts about feeling restless and unable to sleep?')">Restless & can't sleep</button>
+          <button class="quick-chip" onclick="fillQuery('What do depression posts from late at night have in common?')">Late-night depression posts</button>
+          <button class="quick-chip" onclick="fillQuery('How did anxiety posts change between 2018 and 2019?')">Anxiety 2018 vs 2019</button>
+          <button class="quick-chip" onclick="fillQuery('What language patterns indicate high isolation?')">Isolation language</button>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="query-btn" onclick="runQuery()">
+        Explore patterns →
+      </button>
+    </div>
+
+    <!-- ── Results area ── -->
+    <div class="result-area" id="result-area">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-illustration">🌱</div>
+        <p>Your analysis will appear here once you submit a post or a question above.</p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const API_BASE = "http://localhost:8000";
+let history = [];
+
+function updateChar() {
+  document.getElementById("char-count").textContent = document.getElementById("post-input").value.length;
+}
+
+function switchMode(mode) {
+  ["classify","query"].forEach(m => {
+    document.getElementById("panel-"+m).classList.toggle("active", m===mode);
+    document.getElementById("tab-"+m).classList.toggle("active", m===mode);
+    document.getElementById("btn-"+m).classList.toggle("active", m===mode);
+  });
+  document.getElementById("hero").style.display = "none";
+}
+
+function fillExample(text) {
+  document.getElementById("post-input").value = text;
+  updateChar();
+  switchMode("classify");
+}
+
+function fillQuery(text) {
+  document.getElementById("query-input").value = text;
+  switchMode("query");
+}
+
+function setLoading(area, message) {
+  area.innerHTML = `<div class="loading-state"><div class="spinner"></div>${message}</div>`;
+}
+
+function getLevelClass(score) {
+  if (score <= 3) return "low";
+  if (score <= 6) return "mid";
+  return "high";
+}
+
+function getSentimentColor(s) {
+  if (s < -0.3) return "#D46B5A";
+  if (s > 0.3)  return "#6FAB88";
+  return "#9E8E83";
+}
+
+function pushHistory(label, excerpt) {
+  history.unshift({label, excerpt});
+  if (history.length > 5) history.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const sec = document.getElementById("history-section");
+  const list = document.getElementById("history-list");
+  if (!history.length) { sec.style.display="none"; return; }
+  sec.style.display = "";
+  list.innerHTML = history.map(h => `
+    <button class="history-item" onclick="fillExample(${JSON.stringify(h.excerpt)})">
+      <div class="h-label ${h.label}">${h.label}</div>
+      ${h.excerpt.slice(0,60)}…
+    </button>`).join("");
+}
+
+async function runClassify() {
+  const post = document.getElementById("post-input").value.trim();
+  if (!post) { alert("Please enter some text to analyze."); return; }
+
+  const btn = document.getElementById("classify-btn");
+  btn.disabled = true;
+  btn.textContent = "Analyzing…";
+
+  const area = document.getElementById("result-area");
+  setLoading(area, "Reading the signals in this post…");
+
+  try {
+    const res = await fetch(`${API_BASE}/classify`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({post})
+    });
+    if (!res.ok) throw new Error(`Server error: ${res.status}`);
+    const data = await res.json();
+    renderClassifyResult(post, data, area);
+    pushHistory(data.label || "Unknown", post);
+  } catch (err) {
+    area.innerHTML = renderError("Could not reach the analysis server. Make sure the backend is running on localhost:8000.", err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Analyze this post →";
+  }
+}
+
+async function runQuery() {
+  const q = document.getElementById("query-input").value.trim();
+  if (!q) { alert("Please enter a question."); return; }
+
+  const btn = document.getElementById("query-btn");
+  btn.disabled = true;
+  btn.textContent = "Searching…";
+
+  const area = document.getElementById("result-area");
+  setLoading(area, "Searching through historical posts…");
+
+  try {
+    const res = await fetch(`${API_BASE}/query`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question: q})
+    });
+    if (!res.ok) throw new Error(`Server error: ${res.status}`);
+    const data = await res.json();
+    renderQueryResult(q, data, area);
+  } catch (err) {
+    area.innerHTML = renderError("Could not reach the analysis server. Make sure the backend is running on localhost:8000.", err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Explore patterns →";
+  }
+}
+
+function renderClassifyResult(post, d, area) {
+  const score = d.wellness_score ?? 5;
+  const lvl = getLevelClass(score);
+  const signals = d.signals || {};
+  const signalMap = {
+    sleep_issues: "Sleep issues",
+    isolation_language: "Isolation",
+    negative_self_talk: "Negative self-talk",
+    hopelessness: "Hopelessness",
+    stress_language: "Stress language"
+  };
+
+  const signalChips = Object.entries(signalMap).map(([k, label]) =>
+    `<span class="signal-chip ${signals[k] ? "active" : ""}"><span class="dot"></span>${label}</span>`
+  ).join("");
+
+  const simPosts = (d.similar_historical_posts || []).slice(0,3).map(p => `
+    <div class="similar-post-item">
+      <div class="meta">
+        <span class="meta-tag">${p.status}</span>
+        <span style="color:${getSentimentColor(p.sentiment)}">sentiment ${typeof p.sentiment === 'number' ? p.sentiment.toFixed(3) : p.sentiment}</span>
+      </div>
+      "${p.excerpt}"
+    </div>`).join("");
+
+  area.innerHTML = `
+    <div class="result-card">
+      <div class="result-header">
+        <span class="label-badge ${d.label}">${d.label || "Unknown"}</span>
+        <div class="wellness-bar-wrap">
+          <div class="wellness-label">
+            <span>Wellness score</span>
+            <span>${score}/10</span>
+          </div>
+          <div class="wellness-track">
+            <div class="wellness-fill ${lvl}" style="width:${score*10}%"></div>
+          </div>
+        </div>
+        <span class="confidence-tag">${d.confidence || "—"} confidence</span>
+      </div>
+      <div class="result-body">
+        <div>
+          <div class="panel-label" style="margin-bottom:8px">Detected signals</div>
+          <div class="signals-row">${signalChips}</div>
+        </div>
+        <div>
+          <div class="panel-label" style="margin-bottom:8px">What this suggests</div>
+          <p class="explanation-text">${d.explanation || "No explanation provided."}</p>
+        </div>
+        ${simPosts ? `
+        <div class="similar-posts">
+          <div class="panel-label" style="margin-bottom:8px">Similar historical posts</div>
+          ${simPosts}
+        </div>` : ""}
+        <p style="font-size:11px;color:var(--text-muted);margin-top:4px">${d.disclaimer || "Linguistic pattern analysis only — not a medical assessment."}</p>
+      </div>
+    </div>`;
+}
+
+function renderQueryResult(q, d, area) {
+  const posts = (d.retrieved_posts || []).map((p,i) => `
+    <div class="similar-post-item">
+      <div class="meta">
+        <span class="meta-tag">${p.status}</span>
+        <span>Sentiment ${p.sentiment}</span>
+        <span>${p.hour}:00</span>
+      </div>
+      "${p.excerpt}"
+    </div>`).join("");
+
+  area.innerHTML = `
+    <div class="query-result">
+      <h4>"${q}"</h4>
+      <p>${(d.analysis || "No analysis returned.").replace(/\n/g, "<br>")}</p>
+      ${posts ? `
+      <div class="retrieved-posts">
+        <h5>Retrieved posts</h5>
+        ${posts}
+      </div>` : ""}
+      <p style="font-size:11px;color:var(--text-muted);margin-top:1rem">Note: This is a pattern analysis only, not a medical assessment.</p>
+    </div>`;
+}
+
+function renderError(msg, detail) {
+  return `<div class="error-box">
+    <strong>Connection error</strong><br>${msg}
+    ${detail ? `<div style="margin-top:6px;opacity:0.6;font-size:11px">${detail}</div>` : ""}
+  </div>`;
+}
+</script>
+</body>
+</html>
